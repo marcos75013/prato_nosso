@@ -1,27 +1,22 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../domain/repositories/recipe_repository.dart';
 import 'recipes_state.dart';
 
 class RecipesCubit extends Cubit<RecipesState> {
-  RecipesCubit() : super(const RecipesState());
+  final RecipeRepository repository;
+
+  RecipesCubit(this.repository)
+      : super(const RecipesState());
 
   Future<void> loadRecipes() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    emit(state.copyWith(isLoading: true));
+
+    final weekly = await repository.getWeeklyRecipes();
+    final popular = await repository.getPopularRecipes();
 
     emit(state.copyWith(
-      weeklyRecipes: const [
-        'Frango Grelhado',
-        'Moqueca Fit',
-        'Carne de Panela',
-        'Salada Proteica',
-        'Strogonoff Leve',
-      ],
-      popularRecipes: const [
-        'Lasanha Saudável',
-        'Tilápia Grelhada',
-        'Feijão Proteico',
-        'Wrap Integral',
-        'Arroz Colorido',
-      ],
+      weeklyRecipes: weekly,
+      popularRecipes: popular,
       isLoading: false,
     ));
   }

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../domain/entites/recipe.dart';
 
 class RecipeDetailPage extends StatelessWidget {
-  final String title;
-  final String heroTag;
+  final Recipe recipe;
 
   const RecipeDetailPage({
     super.key,
-    required this.title,
-    required this.heroTag,
+    required this.recipe,
   });
 
   @override
@@ -17,18 +16,17 @@ class RecipeDetailPage extends StatelessWidget {
       body: Column(
         children: [
           Hero(
-            tag: heroTag,
-            child: Container(
-              height: 250,
-              color: Colors.grey[300],
-              child: const Center(
-                child: Icon(Icons.restaurant, size: 60),
-              ),
+            tag: recipe.id,
+            child: Image.network(
+              recipe.imageUrl,
+              height: 300,
+              width: double.infinity,
+              fit: BoxFit.cover,
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            title,
+            recipe.title,
             style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,

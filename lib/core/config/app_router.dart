@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/widgets/main_scaffold.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/recipes/domain/entites/recipe.dart';
 import '../../features/recipes/presentation/pages/recipes_page.dart';
 import '../../features/recipes/presentation/pages/recipe_details_page.dart';
 import '../../features/shopping_list/presentation/pages/shopping_list_page.dart';
@@ -41,16 +42,13 @@ class AppRouter {
 
       // Route hors shell (plein écran)
       GoRoute(
-        path: '/recipe/:title',
+        path: '/recipe/:id',
         builder: (context, state) {
-          final encodedTitle = state.pathParameters['title']!;
-          final title = Uri.decodeComponent(encodedTitle);
-
-          final hero = Uri.decodeComponent(state.uri.queryParameters['hero'] ?? title);
-
-          return RecipeDetailPage(title: title, heroTag: hero);
+          final recipe = state.extra as Recipe;
+          return RecipeDetailPage(recipe: recipe,);
         },
       ),
+
 
 
     ],

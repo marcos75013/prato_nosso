@@ -1,8 +1,10 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/entites/recipe.dart';
+
 class RecipesState extends Equatable {
-  final List<String> weeklyRecipes;
-  final List<String> popularRecipes;
+  final List<Recipe> weeklyRecipes;
+  final List<Recipe> popularRecipes;
   final bool isLoading;
 
   const RecipesState({
@@ -12,8 +14,8 @@ class RecipesState extends Equatable {
   });
 
   RecipesState copyWith({
-    List<String>? weeklyRecipes,
-    List<String>? popularRecipes,
+    List<Recipe>? weeklyRecipes,
+    List<Recipe>? popularRecipes,
     bool? isLoading,
   }) {
     return RecipesState(
@@ -24,5 +26,6 @@ class RecipesState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [weeklyRecipes, popularRecipes, isLoading];
+  List<Object?> get props =>
+      [weeklyRecipes, popularRecipes, isLoading];
 }

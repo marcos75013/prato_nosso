@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../domain/entites/recipe.dart';
 import 'recipe_card.dart';
 
 class RecipeHorizontalList extends StatelessWidget {
-  final List<String> recipes;
+  final List<Recipe> recipes;
 
   const RecipeHorizontalList({
     super.key,
@@ -12,18 +13,16 @@ class RecipeHorizontalList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 230,
+      height: 260,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: recipes.length,
         separatorBuilder: (_, __) => const SizedBox(width: 16),
         itemBuilder: (context, index) {
-          final title = recipes[index];
-          final heroTag = '${title}_$index';
-
+          final recipe = recipes[index];
           return RecipeCard(
-            title: title,
-            heroTag: heroTag,
+            recipe: recipe,
+            heroTag: '${recipe.id}_$index',
           );
         },
       ),

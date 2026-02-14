@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../recipes/data/datasources/recipe_mock_datasource.dart';
+import '../../../recipes/data/repositories/recipe_repository_impl.dart';
 import '../../../recipes/presentation/cubit/recipes_cubit.dart';
 import '../../../recipes/presentation/cubit/recipes_state.dart';
 import '../../../recipes/presentation/widgets/recipe_horizontal_list.dart';
+import '../../../recipes/presentation/widgets/recipe_card_shimmer.dart';
+
 import '../widgets/home_header.dart';
 import '../widgets/weekly_banner.dart';
 
@@ -12,7 +17,11 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => RecipesCubit()..loadRecipes(),
+      create: (_) => RecipesCubit(
+        RecipeRepositoryImpl(
+          RecipeMockDatasource(),
+        ),
+      )..loadRecipes(),
       child: const _HomeView(),
     );
   }
@@ -28,8 +37,17 @@ class _HomeView extends StatelessWidget {
         child: BlocBuilder<RecipesCubit, RecipesState>(
           builder: (context, state) {
             if (state.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return SizedBox(
+                height: 260,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: 3,
+                  separatorBuilder: (_, __) => const SizedBox(width: 16),
+                  itemBuilder: (_, __) => const RecipeCardShimmer(),
+                ),
+              );
             }
+
 
             return Column(
               children: [

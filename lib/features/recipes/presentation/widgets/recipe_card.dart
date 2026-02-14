@@ -1,60 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
-class RecipeCard extends StatefulWidget {
-  final String title;
+import '../../domain/entites/recipe.dart';
+import '../../../cart/presentation/cubit/cart_cubit.dart';
+
+class RecipeCard extends StatelessWidget {
+  final Recipe recipe;
   final String heroTag;
 
   const RecipeCard({
     super.key,
-    required this.title,
+    required this.recipe,
     required this.heroTag,
   });
 
   @override
-  State<RecipeCard> createState() => _RecipeCardState();
-}
-
-class _RecipeCardState extends State<RecipeCard>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _slideAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-
-    _fadeAnimation = Tween(begin: 0.0, end: 1.0).animate(_controller);
-
-    _slideAnimation = Tween(begin: 30.0, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
-
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: AnimatedBuilder(
-        animation: _slideAnimation,
-        builder: (context, child) {
+    return SizedBox(
+      width: 200,
+      child: TweenAnimationBuilder(
+        tween: Tween(begin: 30.0, end: 0.0),
+        duration: const Duration(milliseconds: 500),
+        builder: (context, value, child) {
           return Transform.translate(
-            offset: Offset(0, _slideAnimation.value),
-            child: child,
+            offset: Offset(value, 0),
+            child: Opacity(
+              opacity: 1 - (value / 30),
+              child: child,
+            ),
           );
         },
         child: Material(
@@ -62,56 +37,146 @@ class _RecipeCardState extends State<RecipeCard>
           child: InkWell(
             borderRadius: BorderRadius.circular(24),
             onTap: () {
-              final encodedTitle =
-              Uri.encodeComponent(widget.title);
-              final encodedHero =
-              Uri.encodeComponent(widget.heroTag);
-
               context.push(
-                  '/recipe/$encodedTitle?hero=$encodedHero');
+                '/recipe/${recipe.id}',
+                extra: recipe,
+              );
             },
+
             child: Container(
-              width: 170,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
                   )
                 ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Hero(
-                    tag: widget.heroTag,
-                    child: Container(
-                      height: 120,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Stack(
+                  children: [
+                    Hero(
+                      tag: recipe.id,
+                      child: CachedNetworkImage(
+                        imageUrl: recipe.imageUrl,
+                        height: 260,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) =>
+                            Container(color: Colors.grey[300]),
+                        errorWidget: (context, url, error) =>
+                        const Icon(Icons.error),
+                      ),
+                    ),
+
+                    Container(
+                      height: 260,
                       decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(24),
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Colors.black87,
+                            Colors.transparent,
+                          ],
                         ),
-                        color: Colors.grey,
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.restaurant, size: 40),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      widget.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
+
+                    Positioned(
+                      bottom: 16,
+                      left: 16,
+                      right: 16,
+                      child: Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            recipe.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight:
+                              FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.local_fire_department,
+                                size: 16,
+                                color: Colors.orange,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                "${recipe.calories} kcal",
+                                style: const TextStyle(
+                                    color: Colors.white70),
+                              ),
+                              const SizedBox(width: 16),
+                              const Icon(
+                                Icons.schedule,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                "${recipe.timeMinutes} min",
+                                style: const TextStyle(
+                                    color: Colors.white70),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+
+                    Positioned(
+                      top: 16,
+                      right: 16,
+                      child: Container(
+                        padding:
+                        const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius:
+                          BorderRadius.circular(
+                              20),
+                        ),
+                        child: Text(
+                          "${recipe.timeMinutes} min",
+                          style: const TextStyle(
+                            fontWeight:
+                            FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    Positioned(
+                      bottom: 16,
+                      right: 16,
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.add_shopping_cart,
+                          color: Colors.white,
+                        ),
+                        onPressed: () {
+                          context
+                              .read<CartCubit>()
+                              .addToCart(recipe);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
