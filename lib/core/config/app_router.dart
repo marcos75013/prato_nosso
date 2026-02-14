@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/home/presentation/home_page.dart';
+import '../widgets/main_scaffold.dart';
 
 class AppRouter {
   static final router = GoRouter(
@@ -9,7 +8,7 @@ class AppRouter {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => const HomePage(),
+        builder: (context, state) => const MainScaffold(),
       ),
     ],
   );
