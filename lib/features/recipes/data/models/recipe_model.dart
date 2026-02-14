@@ -1,4 +1,3 @@
-
 import '../../domain/entites/recipe.dart';
 
 class RecipeModel extends Recipe {
@@ -8,6 +7,8 @@ class RecipeModel extends Recipe {
     required super.imageUrl,
     required super.calories,
     required super.timeMinutes,
+    required super.priceCents,
+    required super.defaultServings,
   });
 
   factory RecipeModel.fromJson(Map<String, dynamic> json) {
@@ -17,6 +18,8 @@ class RecipeModel extends Recipe {
       imageUrl: json['imageUrl'],
       calories: json['calories'],
       timeMinutes: json['timeMinutes'],
+      priceCents: json['priceCents'],
+      defaultServings: json['defaultServings'],
     );
   }
 
@@ -26,5 +29,7 @@ class RecipeModel extends Recipe {
     'imageUrl': imageUrl,
     'calories': calories,
     'timeMinutes': timeMinutes,
+    'priceCents': priceCents,
+    'defaultServings': defaultServings,
   };
 }

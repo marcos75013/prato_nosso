@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../domain/entites/recipe.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
+import '../../domain/entites/recipe.dart';
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
@@ -19,7 +19,7 @@ class RecipeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 200,
+      width: 220,
       child: TweenAnimationBuilder(
         tween: Tween(begin: 30.0, end: 0.0),
         duration: const Duration(milliseconds: 500),
@@ -42,7 +42,6 @@ class RecipeCard extends StatelessWidget {
                 extra: recipe,
               );
             },
-
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
@@ -58,11 +57,12 @@ class RecipeCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
                 child: Stack(
                   children: [
+                    /// IMAGE
                     Hero(
                       tag: recipe.id,
                       child: CachedNetworkImage(
                         imageUrl: recipe.imageUrl,
-                        height: 260,
+                        height: 280,
                         width: double.infinity,
                         fit: BoxFit.cover,
                         placeholder: (context, url) =>
@@ -72,8 +72,9 @@ class RecipeCard extends StatelessWidget {
                       ),
                     ),
 
+                    /// GRADIENT OVERLAY
                     Container(
-                      height: 260,
+                      height: 280,
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.bottomCenter,
@@ -86,6 +87,29 @@ class RecipeCard extends StatelessWidget {
                       ),
                     ),
 
+                    /// BADGE TIME (top right)
+                    Positioned(
+                      top: 16,
+                      right: 16,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius:
+                          BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          "${recipe.timeMinutes} min",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    /// CONTENT BOTTOM
                     Positioned(
                       bottom: 16,
                       left: 16,
@@ -94,16 +118,19 @@ class RecipeCard extends StatelessWidget {
                         crossAxisAlignment:
                         CrossAxisAlignment.start,
                         children: [
+                          /// TITLE
                           Text(
                             recipe.title,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
-                              fontWeight:
-                              FontWeight.bold,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
+
                           const SizedBox(height: 6),
+
+                          /// CALORIES + SERVINGS
                           Row(
                             children: [
                               const Icon(
@@ -115,64 +142,69 @@ class RecipeCard extends StatelessWidget {
                               Text(
                                 "${recipe.calories} kcal",
                                 style: const TextStyle(
-                                    color: Colors.white70),
+                                  color: Colors.white70,
+                                ),
                               ),
                               const SizedBox(width: 16),
                               const Icon(
-                                Icons.schedule,
+                                Icons.people,
                                 size: 16,
                                 color: Colors.white,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                "${recipe.timeMinutes} min",
+                                "${recipe.defaultServings} pers",
                                 style: const TextStyle(
-                                    color: Colors.white70),
+                                  color: Colors.white70,
+                                ),
                               ),
                             ],
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          /// PRICE
+                          Text(
+                            "€ ${recipe.priceInEuros.toStringAsFixed(2)}",
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),
                     ),
 
-                    Positioned(
-                      top: 16,
-                      right: 16,
-                      child: Container(
-                        padding:
-                        const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius:
-                          BorderRadius.circular(
-                              20),
-                        ),
-                        child: Text(
-                          "${recipe.timeMinutes} min",
-                          style: const TextStyle(
-                            fontWeight:
-                            FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-
+                    /// ADD TO CART BUTTON
                     Positioned(
                       bottom: 16,
                       right: 16,
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.add_shopping_cart,
-                          color: Colors.white,
+                      child: AnimatedScale(
+                        scale: 1,
+                        duration:
+                        const Duration(milliseconds: 200),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.add_shopping_cart,
+                            color: Colors.white,
+                          ),
+                          onPressed: () {
+                            context
+                                .read<CartCubit>()
+                                .addToCart(recipe);
+
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    "${recipe.title} ajouté au panier"),
+                                duration:
+                                const Duration(seconds: 1),
+                              ),
+                            );
+                          },
                         ),
-                        onPressed: () {
-                          context
-                              .read<CartCubit>()
-                              .addToCart(recipe);
-                        },
                       ),
                     ),
                   ],
