@@ -1,39 +1,50 @@
 import 'package:flutter/material.dart';
-import 'package:prato_nosso/features/shopping_list/presentation/pages/shopping_list_page.dart';
-import '../../features/home/presentation/home_page.dart';
-import '../../features/profile/presentation/pages/profile_page.dart';
-import '../../features/recipes/presentation/pages/recipes_page.dart';
-import '../../features/subscription/presentation/pages/subscription_page.dart';
+import 'package:go_router/go_router.dart';
 
-class MainScaffold extends StatefulWidget {
-  const MainScaffold({super.key});
+class MainScaffold extends StatelessWidget {
+  final Widget child;
 
-  @override
-  State<MainScaffold> createState() => _MainScaffoldState();
-}
+  const MainScaffold({super.key, required this.child});
 
-class _MainScaffoldState extends State<MainScaffold> {
-  int _currentIndex = 0;
+  int _calculateSelectedIndex(BuildContext context) {
+    final location = GoRouterState.of(context).uri.toString();
 
-  final List<Widget> _pages = const [
-    HomePage(),
-    RecipesPage(),
-    SubscriptionPage(),
-    ShoppingListPage(),
-    ProfilePage(),
-  ];
+    if (location.startsWith('/recipes')) return 1;
+    if (location.startsWith('/subscription')) return 2;
+    if (location.startsWith('/shopping')) return 3;
+    if (location.startsWith('/profile')) return 4;
+    return 0;
+  }
+
+  void _onItemTapped(BuildContext context, int index) {
+    switch (index) {
+      case 0:
+        context.go('/');
+        break;
+      case 1:
+        context.go('/recipes');
+        break;
+      case 2:
+        context.go('/subscription');
+        break;
+      case 3:
+        context.go('/shopping');
+        break;
+      case 4:
+        context.go('/profile');
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final selectedIndex = _calculateSelectedIndex(context);
+
     return Scaffold(
-      body: _pages[_currentIndex],
+      body: child,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) => _onItemTapped(context, index),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
